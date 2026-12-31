@@ -1,5 +1,7 @@
 # HomeLab HPC — Cluster Slurm sous Proxmox VE (virtualisation imbriquée)
 
+> **État du dépôt :** seul ce README est en ligne. Les fichiers de configuration, les scripts, la documentation et le code cités ci-dessous sont en cours d'ajout.
+
 > Un micro-cluster de calcul à la maison : **Windows + Hyper-V → Proxmox VE → 5 VM Debian → Slurm + MPI**, avec un mini-projet de produit matriciel (séquentiel / MPI) exécuté à travers le planificateur.
 
 ![Hyperviseur](https://img.shields.io/badge/hyperviseur-Proxmox%20VE%209.1.1-orange)
@@ -21,7 +23,7 @@ Projet personnel mené en parallèle d'un Master 1 CHPS (UPVD). L'ambition n'est
 | 5 — Ordonnanceur | **Slurm 24.11.5**, authentification MUNGE | `slurmctld` sur `master`, `slurmd` sur les 4 nœuds |
 | 6 — Parallélisation | **Open MPI** | répertoire partagé `/shared` (NFS) |
 
-![Topologie réseau](docs/img/topologie-reseau.png)
+<!-- ![Topologie réseau](docs/img/topologie-reseau.png) -->
 
 | Élément | Adresse |
 |---|---|
@@ -30,18 +32,18 @@ Projet personnel mené en parallèle d'un Master 1 CHPS (UPVD). L'ambition n'est
 | `master` | `192.168.1.101` |
 | `node1` → `node4` | `192.168.1.102` → `192.168.1.105` |
 
-Chaque nœud de calcul est volontairement minimal (1 CPU, 900 Mo) : le cluster sert à valider des concepts. Détails dans [`docs/architecture.md`](docs/architecture.md).
+Chaque nœud de calcul est volontairement minimal (1 CPU, 900 Mo) : le cluster sert à valider des concepts. Détails dans `docs/architecture.md`.
 
 ## Mise en place
 
-Le déroulé complet, commandes comprises, est dans [`docs/installation-slurm.md`](docs/installation-slurm.md). En résumé, dans l'ordre :
+Le déroulé complet, commandes comprises, est dans `docs/installation-slurm.md`. En résumé, dans l'ordre :
 
 1. **Hyper-V** : créer la VM `ProxMox VE` (8 vCPU, 8192 Mo, démarrage sécurisé désactivé, **identification VLAN désactivée** sur la carte du `Default Switch` — incident n°1) et y installer Proxmox VE.
 2. **Proxmox** : créer les 5 VM Debian 13 `master` (101) et `node1`→`node4` (102 → 105), IP statiques `192.168.1.101` → `105`.
-3. **Prérequis** : SSH par clé de `master` vers toutes les machines, [`/etc/hosts`](configs/hosts.example), `chrony`, utilisateur `slurm` avec le même UID/GID partout.
-4. **MUNGE** : clé de `master` copiée sur les nœuds, **puis `munge` redémarré** ([`scripts/setup-munge.sh`](scripts/setup-munge.sh)).
-5. **NFS** : [`scripts/setup-nfs-server.sh`](scripts/setup-nfs-server.sh) sur `master`, [`scripts/setup-nfs-client.sh`](scripts/setup-nfs-client.sh) sur les nœuds ([détails et dépannage](docs/setup-nfs.md)).
-6. **Slurm** : `apt install slurm-wlm` partout, [`configs/slurm.conf`](configs/slurm.conf) vers `/etc/slurm/`.
+3. **Prérequis** : SSH par clé de `master` vers toutes les machines, `/etc/hosts`, `chrony`, utilisateur `slurm` avec le même UID/GID partout.
+4. **MUNGE** : clé de `master` copiée sur les nœuds, **puis `munge` redémarré** (`scripts/setup-munge.sh`).
+5. **NFS** : `scripts/setup-nfs-server.sh` sur `master`, `scripts/setup-nfs-client.sh` sur les nœuds (détails et dépannage dans `docs/setup-nfs.md`).
+6. **Slurm** : `apt install slurm-wlm` partout, `configs/slurm.conf` vers `/etc/slurm/`.
 7. **Démarrage** : `slurmctld` sur `master`, `slurmd` sur les nœuds, puis validation :
 
 ```bash
@@ -56,11 +58,11 @@ node1
 node2
 ```
 
-Pour valider MPI sur 4 nœuds : [`validation/hello_mpi.c`](validation/hello_mpi.c) (affiche rang et nœud) ou [`validation/hello_mpi_nfs.c`](validation/hello_mpi_nfs.c) (écrit en plus un fichier par processus dans `/shared`, preuve que NFS, Slurm et MPI fonctionnent ensemble — [procédure](docs/setup-nfs.md#test-de-bout-en-bout-nfs--slurm--mpi)).
+Pour valider MPI sur 4 nœuds : `validation/hello_mpi.c` (affiche rang et nœud) ou `validation/hello_mpi_nfs.c` (écrit en plus un fichier par processus dans `/shared`, preuve que NFS, Slurm et MPI fonctionnent ensemble — procédure dans `docs/setup-nfs.md`).
 
 ## Mini-projet : produit matriciel séquentiel vs MPI
 
-[`mini_project/`](mini_project/) contient un générateur de matrices `N × N`, une version séquentielle et une version MPI (`Bcast` de B, `Scatter`/`Gather` des lignes de A et C), plus les scripts Slurm. Les deux versions utilisent le même ordre de boucles (`i-k-j`) ; chacune affiche un *checksum* du résultat pour vérifier qu'elles calculent la même chose.
+`mini_project/` contient un générateur de matrices `N × N`, une version séquentielle et une version MPI (`Bcast` de B, `Scatter`/`Gather` des lignes de A et C), plus les scripts Slurm. Les deux versions utilisent le même ordre de boucles (`i-k-j`) ; chacune affiche un *checksum* du résultat pour vérifier qu'elles calculent la même chose.
 
 ```bash
 cd mini_project
@@ -72,7 +74,7 @@ make submit            # N=2048 par défaut ; make submit N=1024 pour changer
 make clean             # supprime bin/, logs/, matrices.dat et results.csv
 ```
 
-`make clean` ne touche jamais à [`mini_project/reference/`](mini_project/reference/), qui contient les mesures réelles obtenues sur le cluster.
+`make clean` ne touche jamais à `mini_project/reference/`, qui contient les mesures réelles obtenues sur le cluster.
 
 ### Mesures (`reference/results.csv`)
 
@@ -97,11 +99,11 @@ make clean             # supprime bin/, logs/, matrices.dat et results.csv
 | 6 | `mpirun` refuse de démarrer | exécution en root | `--allow-run-as-root` dans `submit_mpi.sbatch` |
 | 7 | `nfs-kernel-server` : `Transaction order is cyclic` | boucle de dépendances systemd entre `shared.mount` (généré) et `nfs-server.service` | `systemctl mask shared.mount`, puis démarrer `rpcbind` et `nfs-server` |
 
-Messages exacts et diagnostics : [`docs/reseau-et-depannage.md`](docs/reseau-et-depannage.md).
+Messages exacts et diagnostics : `docs/reseau-et-depannage.md`.
 
 ## Sécurité
 
-- Aucun mot de passe, jeton ou clé dans le dépôt ; `.gitignore` exclut `.env`, `*.key` et les clés SSH. [`.env.example`](.env.example) ne contient que des valeurs d'exemple.
+- Aucun mot de passe, jeton ou clé dans le dépôt ; `.gitignore` exclut `.env`, `*.key` et les clés SSH. `.env.example` ne contient que des valeurs d'exemple.
 - Les adresses IP sont privées (RFC 1918).
 - La configuration SSH des nœuds autorise `PasswordAuthentication yes` : pour un usage exposé, passer à l'authentification par clé.
 - Le partage `/shared` doit rester sur le réseau de cluster isolé (`192.168.1.0/24`). Il est exporté avec `no_root_squash` parce que les jobs s'exécutent en root : acceptable en laboratoire, à remplacer par un utilisateur dédié sinon.
@@ -131,4 +133,4 @@ HomeLab/
 
 ## Licence
 
-[MIT](LICENSE)
+MIT
