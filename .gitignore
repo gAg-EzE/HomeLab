@@ -1,0 +1,43 @@
+# ------------------------------------------------------------------
+# Secrets et configuration locale (NE JAMAIS COMMITER)
+# ------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+id_rsa*
+id_ed25519*
+known_hosts
+
+# ------------------------------------------------------------------
+# Artefacts de compilation et sorties générées (mini_project, validation)
+# mini_project/reference/ est versionné : mesures réelles conservées.
+# ------------------------------------------------------------------
+mini_project/bin/
+mini_project/logs/
+mini_project/matrices.dat
+mini_project/results.csv
+validation/hello_mpi
+validation/hello_mpi_*.log
+*.o
+*.obj
+*.a
+*.so
+*.out
+*.exe
+
+# ------------------------------------------------------------------
+# Divers
+# ------------------------------------------------------------------
+*.tar
+*.tar.gz
+*.tar.xz
+*.zip
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.venv/
+__pycache__/
