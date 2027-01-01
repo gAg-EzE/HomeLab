@@ -1,0 +1,9 @@
+Mode,Taille,Processus_Threads,Temps_s
+Séquentiel,512,1,0.032088
+MPI,512,4,0.010564
+Séquentiel,2048,1,3.776749
+Séquentiel,2048,1,3.846966
+Séquentiel,2048,1,5.041483
+Séquentiel,2048,1,5.178507
+MPI,2048,4,3.615924
+MPI,2048,4,3.757891
